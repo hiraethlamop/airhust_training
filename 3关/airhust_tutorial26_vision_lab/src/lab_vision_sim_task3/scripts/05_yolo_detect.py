@@ -64,13 +64,27 @@ def detect_objects(model, image, conf=CONF, iou=IOU):
     """
 
     detections = []
-    """————————————————————————————填空—————————————————————————————————
-    
+    #1
+    raw = model.predict(image, conf=conf, iou=iou, verbose=False)
+    if not raw:
+        return detections
+    r = raw[0]
+    boxes = r.boxes
+    if boxes is None or len(boxes) == 0:
+        return detections
 
-
-
-    
-       ————————————————————————————填空———————————————————————————————— """
+    h, w = image.shape[:2]
+    for i in range(len(boxes)):
+        x1, y1, x2, y2 = boxes.xyxy[i].tolist()
+        cls_id = int(boxes.cls[i].item())
+        detections.append({
+            "cls_id": cls_id,
+            "cls_name": r.names[cls_id],
+            "conf": float(boxes.conf[i].item()),
+            "xyxy": (x1, y1, x2, y2),
+            "center": ((x1 + x2) / 2.0 / w, (y1 + y2) / 2.0 / h),
+        })
+    #1
 
     return detections
 

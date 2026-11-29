@@ -192,3 +192,19 @@ bool hover(float time_duration)
     }
     return false;
 }
+
+// ===== 绕圈参数（后面放 yaml 里可调）=====
+int   circle_wp     = 1;     // 当前航点，1 ~ circle_n
+float circle_r      = 0.8;   // 半径 m
+int   circle_n      = 12;    // 一圈分几份
+float circle_theta0 = 0.0;   // 起点角度 rad
+int   circle_dir    = 1;     // +1 逆时针，-1 顺时针
+
+// 飞向圆周上的第 k 个航点；圆心默认为起飞点，目标用相对偏移表示
+bool mission_circle_wp(int k, float error_max)
+{
+  const float theta = circle_theta0 + circle_dir * 2.0f * M_PI * k / circle_n;
+  return mission_pos_cruise(circle_r * std::cos(theta),
+                            circle_r * std::sin(theta),
+                            ALTITUDE, 0.0f, error_max);   // yaw 先固定 0
+}

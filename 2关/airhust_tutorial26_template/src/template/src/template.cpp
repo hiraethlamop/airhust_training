@@ -49,6 +49,9 @@ int main(int argc, char **argv)
 
   nh.param<float>("err_max", err_max, 0);
   nh.param<float>("if_debug", if_debug, 0);
+  nh.param<float>("circle_r", circle_r, 1.2f);
+  nh.param("circle_n", circle_n, 12);
+  nh.param("circle_dir", circle_dir, 1);
   print_param();
 
   
@@ -145,24 +148,22 @@ int main(int argc, char **argv)
           lib_time_init_flag = true;
         }
         break;
+        
+        //circle
+        case 2:   // 到达圆周起点（第 0 个航点）
+  	  if (mission_circle_wp(0, err_max)) {
+    		circle_wp = 1;
+    		mission_num = 3;
+  	  }
+  	break;
 
-      //世界系前进
-      case 2:
-        if (mission_pos_cruise(4.0, 0.0, ALTITUDE, 1.57, err_max))
-        {
-          mission_num = 3;
-          last_request = ros::Time::now();
-        }
-        break;
-    
-      //机体系右移
-      case 3:
-        if(current_position_cruise(0.0, -4.0, ALTITUDE, -1.57, err_max))
-        {
-          mission_num = 4;
-          last_request = ros::Time::now();
-        }
-        break;
+	case 3:   // 逐点绕一圈，k 走到 n 时正好回到起点闭合
+  	 if (mission_circle_wp(circle_wp, err_max)) {
+    		circle_wp++;
+    		if (circle_wp > circle_n) { mission_num = 4; }
+  	 }
+  	break;
+
 
       //悬停
       case 4:

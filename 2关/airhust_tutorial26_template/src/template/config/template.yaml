@@ -1,2 +1,6 @@
 err_max: 0.15
 if_debug: 1
+circle_r: 1.2
+circle_n: 12
+circle_dir: 1
+

@@ -50,13 +50,26 @@ def decode_qr(image):
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     results = []
 
-    """ ————————————————————————————填空—————————————————————————————————
+   #1
+    ok, texts, points, _ = detector.detectAndDecodeMulti(gray)
+    if ok and points is not None:
+        for text, pts in zip(texts, points):
+            if not text:
+                continue
+            results.append({
+                "text": text,
+                "points": np.array(pts, dtype=np.float32).reshape(4, 2),
+            })
 
-
-
-
-
-        ————————————————————————————填空————————————————————————————————— """
+    # 多码失败就退回单码接口
+    if not results:
+        text, pts, _ = detector.detectAndDecode(gray)
+        if text:
+            results.append({
+                "text": text,
+                "points": np.array(pts, dtype=np.float32).reshape(4, 2),
+            })
+   #1
    
     return results
 

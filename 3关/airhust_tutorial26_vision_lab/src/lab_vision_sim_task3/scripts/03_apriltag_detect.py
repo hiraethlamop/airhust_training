@@ -55,12 +55,11 @@ def make_detector(family="25h9"):
     dictionary = None
     detector = None
 
-    """ ————————————————————————————填空—————————————————————————————————
-
-
-
-    
-        ————————————————————————————填空————————————————————————————————— """
+    #1
+    dictionary = cv2.aruco.getPredefinedDictionary(FAMILIES[family])
+    params = cv2.aruco.DetectorParameters()
+    detector = cv2.aruco.ArucoDetector(dictionary, params)
+    #1
     return dictionary, detector
 
 
@@ -71,13 +70,20 @@ def detect_tags(image, dictionary, detector):
     corners 的顺序是左上、右上、右下、左下。
     """
     results = []
-    """ ————————————————————————————填空—————————————————————————————————
-    
-
-
-
-
-        ————————————————————————————填空————————————————————————————————— """
+    #2
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if image.ndim == 3 else image
+    corners, ids, _ = detector.detectMarkers(gray)
+    if ids is None:                 # 没检测到时 ids 是 None，直接取 ids[0] 会崩
+        return results
+    for c, tag_id in zip(corners, ids.flatten()):
+        pts = c.reshape(4, 2).astype(np.float32)
+        cx, cy = pts.mean(axis=0)
+        results.append({
+            "id": int(tag_id),
+            "center": (float(cx), float(cy)),
+            "corners": pts,
+        })
+    #2
     return results
 
 
